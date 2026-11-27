@@ -165,39 +165,52 @@ export function generarPropuestaEquiposAleatorios({
 export async function guardarEquiposGenerados(idClase, idAsignacion, equiposPropuestos) {
   const guardados = [];
 
-  for (const prop of equiposPropuestos) {
-    const { data: equipoCreado, error: errEq } = await supabase
-      .from('equipo')
-      .insert([{
-        id_clase: idClase,
-        id_asignacion: idAsignacion,
-        nombre_numero_equipo: prop.nombre.trim(),
-        numero_integrantes: prop.integrantes.length
-      }])
-      .select()
-      .single();
+  try {
+    for (const prop of equiposPropuestos) {
+      const { data: equipoCreado, error: errEq } = await supabase
+        .from('equipo')
+        .insert([{
+          id_clase: idClase,
+          id_asignacion: idAsignacion,
+          nombre_numero_equipo: prop.nombre.trim(),
+          numero_integrantes: prop.integrantes.length
+        }])
+        .select()
+        .single();
 
-    if (errEq) throw errEq;
+      if (errEq) throw errEq;
 
-    if (prop.integrantes.length > 0) {
-      const filasIntegrantes = prop.integrantes.map((al, idx) => ({
-        id_equipo: equipoCreado.id_equipo,
-        no_control: al.no_control,
-        rol_equipo: idx === 0 ? 'Jefe' : 'Integrante'
-      }));
+      guardados.push({
+        id: equipoCreado.id_equipo,
+        nombre: equipoCreado.nombre_numero_equipo,
+        integrantes: prop.integrantes
+      });
 
-      const { error: errInt } = await supabase
-        .from('integrantes_equipo')
-        .insert(filasIntegrantes);
+      if (prop.integrantes.length > 0) {
+        const filasIntegrantes = prop.integrantes.map((al, idx) => ({
+          id_equipo: equipoCreado.id_equipo,
+          no_control: al.no_control,
+          rol_equipo: idx === 0 ? 'Jefe' : 'Integrante'
+        }));
 
-      if (errInt) throw errInt;
+        const { error: errInt } = await supabase
+          .from('integrantes_equipo')
+          .insert(filasIntegrantes);
+
+        if (errInt) throw errInt;
+      }
     }
-
-    guardados.push({
-      id: equipoCreado.id_equipo,
-      nombre: equipoCreado.nombre_numero_equipo,
-      integrantes: prop.integrantes
-    });
+  } catch (err) {
+    // Todo o nada: si un equipo falla, se borran los que ya se habían creado en esta operación
+    const ids = guardados.map((g) => g.id);
+    if (ids.length > 0) {
+      await supabase.from('integrantes_equipo').delete().in('id_equipo', ids);
+      await supabase.from('equipo').delete().in('id_equipo', ids);
+    }
+    if (err?.code === '23505') {
+      throw new Error('Ya existe un equipo con ese nombre. Vuelve a generar la vista previa e inténtalo de nuevo.');
+    }
+    throw err;
   }
 
   return guardados;

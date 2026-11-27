@@ -90,7 +90,7 @@ export default function PantallaEquipos({
   };
 
   const confirmarVistaPrevia = async () => {
-    if (!vistaPrevia) return;
+    if (!vistaPrevia || guardando) return;
     setGuardando(true);
     try {
       if (onGuardarEquiposGenerados) {
@@ -506,7 +506,8 @@ export default function PantallaEquipos({
                 <div className="flex justify-center gap-3">
                   <button
                     onClick={confirmarVistaPrevia}
-                    className="bg-[#465d91] text-white px-5 py-2 rounded-lg font-bold text-[15pt]"
+                    disabled={guardando}
+                    className="bg-[#465d91] text-white px-5 py-2 rounded-lg font-bold text-[15pt] disabled:opacity-50"
                   >
                     Confirmar
                   </button>
