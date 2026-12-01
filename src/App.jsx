@@ -292,10 +292,8 @@ export default function App() {
           }
           className="font-bold text-[20pt] text-[#465d91] flex items-center gap-3 cursor-pointer"
         >
-          <div className="w-10 h-10 bg-[#465d91] text-white rounded-full flex items-center justify-center font-bold">
-            DL
-          </div>
-          SISTEMA GESTOR DE TAREAS
+          
+         <img src="src/assets/logotec.png" width="100" height="100"/> 
         </div>
 
         <div className="flex items-center gap-4 relative">

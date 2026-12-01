@@ -22,11 +22,11 @@ export async function obtenerClasesAlumno(noControl) {
 
   if (error) throw error;
 
-  // Filtrar solo clases activas y ordenar del periodo más reciente al más antiguo
+  // Filtrar solo clases activas y ordenar de la más reciente a la más antigua (id_clase es secuencial)
   const clasesActivas = (data || [])
     .map((item) => item.clase)
     .filter((c) => c && c.estado_activacion)
-    .sort((a, b) => (b.periodo_escolar || '').localeCompare(a.periodo_escolar || ''));
+    .sort((a, b) => b.id_clase - a.id_clase);
 
   // Traer datos de los profesores correspondientes
   const uids = [...new Set(clasesActivas.map((c) => c.uid_profesor).filter(Boolean))];

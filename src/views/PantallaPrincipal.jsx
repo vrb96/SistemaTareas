@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { theme } from '../theme';
 import { supabase } from '../supa/supabaseClient';
 import iconoEliminar from '../assets/eliminar.svg';
@@ -8,6 +8,12 @@ import iconoEditar from '../assets/editar.svg';
 export default function PantallaPrincipal({ setVistaActual, setModalActual, setClaseSeleccionada, actualizador, uidProfesor }) {
   const [clases, setClases] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [pagina, setPagina] = useState(1);
+
+  const CLASES_POR_PAGINA = 9;
+  const totalPaginas = Math.max(1, Math.ceil(clases.length / CLASES_POR_PAGINA));
+  const paginaActual = Math.min(pagina, totalPaginas); // si se da de baja la última clase de la página
+  const clasesPagina = clases.slice((paginaActual - 1) * CLASES_POR_PAGINA, paginaActual * CLASES_POR_PAGINA);
 
   useEffect(() => {
     const cargarClases = async () => {
@@ -16,7 +22,8 @@ export default function PantallaPrincipal({ setVistaActual, setModalActual, setC
         .from('clase')
         .select('*')
         .eq('uid_profesor', uidProfesor)
-        .eq('estado_activacion', true);
+        .eq('estado_activacion', true)
+        .order('id_clase', { ascending: false }); // de la más reciente a la más antigua
 
       if (!error && data) {
         setClases(data);
@@ -43,8 +50,9 @@ export default function PantallaPrincipal({ setVistaActual, setModalActual, setC
           <p className={`text-[20pt] text-gray-600 ${theme.font}`}>No tienes asignaturas registradas</p>
         </div>
       ) : (
+        <>
         <div className="grid grid-cols-3 gap-8">
-          {clases.map((clase) => (
+          {clasesPagina.map((clase) => (
             <div key={clase.id_clase}
               className={`${theme.bgContenedor} border border-gray-300 p-6 rounded-lg text-center shadow flex flex-col items-center cursor-pointer relative hover:shadow-lg transition`}
               onClick={() => {
@@ -81,6 +89,29 @@ export default function PantallaPrincipal({ setVistaActual, setModalActual, setC
             </div>
           ))}
         </div>
+
+        {totalPaginas > 1 && (
+          <div className="flex justify-center items-center gap-4 mt-8">
+            <button
+              onClick={() => setPagina(paginaActual - 1)}
+              disabled={paginaActual === 1}
+              aria-label="Página anterior"
+              className={`${theme.bgPrimario} ${theme.textPrimario} p-2 rounded hover:bg-blue-800 transition disabled:opacity-40 disabled:cursor-not-allowed`}>
+              <ChevronLeft size={24} />
+            </button>
+            <span className={`text-[15pt] ${theme.textSuperficie} ${theme.font}`}>
+              Página {paginaActual} de {totalPaginas}
+            </span>
+            <button
+              onClick={() => setPagina(paginaActual + 1)}
+              disabled={paginaActual === totalPaginas}
+              aria-label="Página siguiente"
+              className={`${theme.bgPrimario} ${theme.textPrimario} p-2 rounded hover:bg-blue-800 transition disabled:opacity-40 disabled:cursor-not-allowed`}>
+              <ChevronRight size={24} />
+            </button>
+          </div>
+        )}
+        </>
       )}
     </div>
   );
