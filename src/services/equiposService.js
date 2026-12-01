@@ -320,6 +320,21 @@ export async function eliminarEquipo(idEquipo) {
 }
 
 /**
+ * 6b. Elimina todos los equipos de una asignación y libera a sus integrantes
+ * (ON DELETE CASCADE en integrantes_equipo los vuelve elegibles)
+ */
+export async function eliminarTodosLosEquiposAsignacion(idClase, idAsignacion) {
+  const { error } = await supabase
+    .from('equipo')
+    .delete()
+    .eq('id_clase', idClase)
+    .eq('id_asignacion', idAsignacion);
+
+  if (error) throw error;
+  return true;
+}
+
+/**
  * 7. Saca al alumno del equipo al que pertenezca en la clase de una inscripción (RF010, RF011, RF012)
  *    Se usa al dar de baja, reactivar o marcar "No participa".
  */

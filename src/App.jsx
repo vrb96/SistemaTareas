@@ -56,7 +56,8 @@ import {
   obtenerDatosEquiposAsignacion,
   guardarEquiposGenerados,
   actualizarEquipo,
-  eliminarEquipo
+  eliminarEquipo,
+  eliminarTodosLosEquiposAsignacion
 } from './services/equiposService';
 import { obtenerSesionActual, cerrarSesion, cambiarContrasena } from './services/authService';
 
@@ -481,6 +482,12 @@ export default function App() {
                   claseSeleccionada.id_clase,
                   asignacionSeleccionada.id_asignacion
                 );
+              }}
+              onEliminarTodosLosEquipos={async () => {
+                const idClase = claseSeleccionada.id_clase;
+                const idAsig = asignacionSeleccionada.id_asignacion;
+                await eliminarTodosLosEquiposAsignacion(idClase, idAsig);
+                return obtenerDatosEquiposAsignacion(idClase, idAsig);
               }}
             />
           )}

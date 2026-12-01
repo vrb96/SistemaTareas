@@ -11,7 +11,8 @@ export default function PantallaEquipos({
   onVolver,
   onGuardarEquiposGenerados,
   onActualizarEquipo,
-  onEliminarEquipo
+  onEliminarEquipo,
+  onEliminarTodosLosEquipos
 }) {
   const [equipos, setEquipos] = useState(equiposIniciales);
   const [elegibles, setElegibles] = useState(alumnosElegiblesIniciales);
@@ -24,6 +25,7 @@ export default function PantallaEquipos({
 
   const [equipoEditando, setEquipoEditando] = useState(null); // { id, nombre, integrantes }
   const [modalEliminar, setModalEliminar] = useState(false);
+  const [modalEliminarTodos, setModalEliminarTodos] = useState(false);
   const [confirmarSalir, setConfirmarSalir] = useState(false);
   const [alerta, setAlerta] = useState(null);
   const [guardando, setGuardando] = useState(false);
@@ -174,6 +176,29 @@ export default function PantallaEquipos({
     setEquipoSeleccionadoId(null);
     setModalEliminar(false);
     setAlerta({ tipo: 'exito', mensaje: 'Equipo eliminado y alumnos liberados como elegibles' });
+  };
+
+  // Eliminar todos los equipos de la asignación y liberar a todos los integrantes
+  const confirmarEliminarTodos = async () => {
+    if (equipos.length === 0 || guardando) return;
+    setGuardando(true);
+    try {
+      if (onEliminarTodosLosEquipos) {
+        aplicarDatos(await onEliminarTodosLosEquipos());
+      } else {
+        setElegibles([...elegibles, ...equipos.flatMap((eq) => eq.integrantes)]);
+        setEquipos([]);
+      }
+    } catch (err) {
+      setModalEliminarTodos(false);
+      setAlerta({ tipo: 'error', mensaje: err.message || 'No se pudieron eliminar los equipos' });
+      return;
+    } finally {
+      setGuardando(false);
+    }
+    setEquipoSeleccionadoId(null);
+    setModalEliminarTodos(false);
+    setAlerta({ tipo: 'exito', mensaje: 'Todos los equipos fueron eliminados y los alumnos liberados como elegibles' });
   };
 
   // Vista interna: Modificar Equipo (Prototipo pág. 60)
@@ -439,6 +464,13 @@ export default function PantallaEquipos({
               Eliminar Equipo
             </button>
             <button
+              disabled={equipos.length === 0}
+              onClick={() => setModalEliminarTodos(true)}
+              className="bg-[#ffdad6] text-[#93000a] border border-[#93000a] py-3 px-4 rounded-lg font-bold text-[15pt] hover:bg-red-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#ffdad6]"
+            >
+              Eliminar Todos los Equipos
+            </button>
+            <button
               onClick={() => setConfirmarSalir(true)}
               className="bg-gray-200 text-gray-800 py-3 px-4 rounded-lg font-bold text-[15pt] hover:bg-gray-300 mt-4"
             >
@@ -549,6 +581,32 @@ export default function PantallaEquipos({
               </button>
               <button
                 onClick={() => setModalEliminar(false)}
+                className="bg-gray-500 text-white px-8 py-2 rounded-lg font-bold text-[16pt]"
+              >
+                No
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Confirmar Eliminar Todos los Equipos */}
+      {modalEliminarTodos && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+          <div className={`${theme.bgContenedor} p-8 rounded-xl shadow-xl w-[460px] text-center`}>
+            <h3 className={`text-[20pt] font-bold text-[#2e4578] mb-6 ${theme.font}`}>
+              ¿Está seguro de eliminar todos los equipos ({equipos.length})?
+            </h3>
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={confirmarEliminarTodos}
+                disabled={guardando}
+                className="bg-[#93000a] text-white px-8 py-2 rounded-lg font-bold text-[16pt] disabled:opacity-50"
+              >
+                Sí
+              </button>
+              <button
+                onClick={() => setModalEliminarTodos(false)}
                 className="bg-gray-500 text-white px-8 py-2 rounded-lg font-bold text-[16pt]"
               >
                 No
