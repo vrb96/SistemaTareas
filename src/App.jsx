@@ -11,6 +11,8 @@ import PantallaEntregas from './views/PantallaEntregas';
 // Modales Iteración 1
 import { ModalCrearClase } from './components/ModalCrearClase';
 import { ModalEditarClase } from './components/ModalEditarClase';
+import { ModalEliminarClase } from './components/ModalEliminarClase';
+import { ModalReactivarClase } from './components/ModalReactivarClase';
 import { ModalRegistrarAlumno } from './components/ModalRegistrarAlumno';
 import { ModalCargaMasiva, ModalDescargaCredenciales } from './components/ModalCargaMasiva';
 import { ModalGestionAlumno } from './components/ModalGestionAlumno';
@@ -586,6 +588,22 @@ export default function App() {
           claseAEditar={claseSeleccionada}
           setModalActual={setModalActual}
           onClaseActualizada={forzarActualizacion}
+        />
+      )}
+
+      {modalActual === 'EliminarClase' && (
+        <ModalEliminarClase
+          claseSeleccionada={claseSeleccionada}
+          setModalActual={setModalActual}
+          onActualizacion={forzarActualizacion}
+        />
+      )}
+
+      {modalActual === 'ReactivarClase' && (
+        <ModalReactivarClase
+          claseSeleccionada={claseSeleccionada}
+          setModalActual={setModalActual}
+          onActualizacion={forzarActualizacion}
         />
       )}
 
