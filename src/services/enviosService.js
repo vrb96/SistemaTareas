@@ -46,6 +46,10 @@ export async function validarContenidoArchivoEnvio(file) {
   }
   return true;
 }
+function nombreLowerEsPdf(nombre) {
+  return nombre.toLowerCase().endsWith('.pdf');
+}
+
 /**
  * Helper interno para construir fecha local sin desfases UTC
  */
@@ -126,17 +130,16 @@ export async function enviarArchivoEntrega({ idEntrega, noControl, archivo, idEq
     validarArchivoEnvio(archivo);
     await validarContenidoArchivoEnvio(archivo);
 
-    // FA_02: Si había un archivo anterior en Storage, eliminarlo antes de sustituir
-    if (envioPrevio?.ruta_storage) {
-      await supabase.storage.from(BUCKET_ENVIOS).remove([envioPrevio.ruta_storage]);
-    }
-
     const nombreSeguro = archivo.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const nuevaRuta = `entrega_${idEntrega}/${noControl}/${Date.now()}_${nombreSeguro}`;
+    // El bucket solo acepta estos tipos; algunos navegadores no informan el tipo del .docx
+    const contentType = nombreLowerEsPdf(archivo.name)
+      ? 'application/pdf'
+      : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
     const { error: uploadError } = await supabase.storage
       .from(BUCKET_ENVIOS)
-      .upload(nuevaRuta, archivo, { upsert: true });
+      .upload(nuevaRuta, archivo, { upsert: true, contentType });
 
     if (uploadError) {
       throw new Error(`Error al subir el archivo: ${uploadError.message}`);
@@ -148,7 +151,9 @@ export async function enviarArchivoEntrega({ idEntrega, noControl, archivo, idEq
     throw new Error('Debe adjuntar un archivo antes de enviar.');
   }
 
+  // La fecha definitiva la pone el servidor (trigger proteger_envio_alumno)
   const fechaEnvioISO = new Date().toISOString();
+  const rutaAnterior = envioPrevio?.ruta_storage;
 
   if (envioPrevio) {
     // Actualizar registro existente
@@ -165,7 +170,18 @@ export async function enviarArchivoEntrega({ idEntrega, noControl, archivo, idEq
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      // No se guardó el envío: se descarta el archivo nuevo y se conserva el anterior
+      if (rutaAnterior !== rutaStorageFinal) {
+        await supabase.storage.from(BUCKET_ENVIOS).remove([rutaStorageFinal]);
+      }
+      throw new Error(error.message || 'No se pudo registrar el envío');
+    }
+
+    // FA_02: el archivo anterior se elimina solo después de guardar el nuevo envío
+    if (rutaAnterior && rutaAnterior !== rutaStorageFinal) {
+      await supabase.storage.from(BUCKET_ENVIOS).remove([rutaAnterior]);
+    }
     return data;
   } else {
     // Crear nuevo registro de envío
@@ -184,7 +200,10 @@ export async function enviarArchivoEntrega({ idEntrega, noControl, archivo, idEq
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      await supabase.storage.from(BUCKET_ENVIOS).remove([rutaStorageFinal]);
+      throw new Error(error.message || 'No se pudo registrar el envío');
+    }
     return data;
   }
 }

@@ -30,13 +30,17 @@ export default function PantallaLogin({ onLoginExitoso, mensajeInactividad = '' 
   return (
     <div className="min-h-screen flex bg-[#d9e2ff]">
       {/* Panel Izquierdo Institucional */}
+
       <div className="w-1/2 flex flex-col justify-center items-center p-12 border-r border-blue-200">
+      {/*
         <div className="w-36 h-36 rounded-full bg-[#465d91] text-white flex items-center justify-center text-4xl font-bold shadow-lg mb-6">
           TecNM
         </div>
         <h1 className={`text-[28pt] font-bold text-[#2e4578] text-center leading-tight ${theme.font}`}>
           TECNOLÓGICO NACIONAL DE MÉXICO
         </h1>
+        */}
+        <img src='src/assets/logotec.png'/>
         <p className={`text-[16pt] text-[#465d91] mt-4 font-semibold ${theme.font}`}>
           Sistema Web de Gestión de Clases y Entregas
         </p>

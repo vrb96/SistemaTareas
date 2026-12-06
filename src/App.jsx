@@ -11,6 +11,8 @@ import PantallaEntregas from './views/PantallaEntregas';
 // Modales Iteración 1
 import { ModalCrearClase } from './components/ModalCrearClase';
 import { ModalEditarClase } from './components/ModalEditarClase';
+import { ModalEliminarClase } from './components/ModalEliminarClase';
+import { ModalReactivarClase } from './components/ModalReactivarClase';
 import { ModalRegistrarAlumno } from './components/ModalRegistrarAlumno';
 import { ModalCargaMasiva, ModalDescargaCredenciales } from './components/ModalCargaMasiva';
 import { ModalGestionAlumno } from './components/ModalGestionAlumno';
@@ -56,7 +58,8 @@ import {
   obtenerDatosEquiposAsignacion,
   guardarEquiposGenerados,
   actualizarEquipo,
-  eliminarEquipo
+  eliminarEquipo,
+  eliminarTodosLosEquiposAsignacion
 } from './services/equiposService';
 import { obtenerSesionActual, cerrarSesion, cambiarContrasena } from './services/authService';
 
@@ -292,10 +295,8 @@ export default function App() {
           }
           className="font-bold text-[20pt] text-[#465d91] flex items-center gap-3 cursor-pointer"
         >
-          <div className="w-10 h-10 bg-[#465d91] text-white rounded-full flex items-center justify-center font-bold">
-            DL
-          </div>
-          SISTEMA GESTOR DE TAREAS
+          
+         <img src="src/assets/logotec.png" width="100" height="100"/> 
         </div>
 
         <div className="flex items-center gap-4 relative">
@@ -484,6 +485,12 @@ export default function App() {
                   asignacionSeleccionada.id_asignacion
                 );
               }}
+              onEliminarTodosLosEquipos={async () => {
+                const idClase = claseSeleccionada.id_clase;
+                const idAsig = asignacionSeleccionada.id_asignacion;
+                await eliminarTodosLosEquiposAsignacion(idClase, idAsig);
+                return obtenerDatosEquiposAsignacion(idClase, idAsig);
+              }}
             />
           )}
         </>
@@ -581,6 +588,22 @@ export default function App() {
           claseAEditar={claseSeleccionada}
           setModalActual={setModalActual}
           onClaseActualizada={forzarActualizacion}
+        />
+      )}
+
+      {modalActual === 'EliminarClase' && (
+        <ModalEliminarClase
+          claseSeleccionada={claseSeleccionada}
+          setModalActual={setModalActual}
+          onActualizacion={forzarActualizacion}
+        />
+      )}
+
+      {modalActual === 'ReactivarClase' && (
+        <ModalReactivarClase
+          claseSeleccionada={claseSeleccionada}
+          setModalActual={setModalActual}
+          onActualizacion={forzarActualizacion}
         />
       )}
 

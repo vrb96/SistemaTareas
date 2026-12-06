@@ -10,7 +10,8 @@ export const ModalRegistrarAlumno = ({ idClase, setModalActual, onActualizacion 
   const [nombre, setNombre] = useState('');
   const [apellidoPaterno, setApellidoPaterno] = useState('');
   const [apellidoMaterno, setApellidoMaterno] = useState('');
-  const [correo, setCorreo] = useState(''); // <-- Nuevo estado para el correo
+  // El correo institucional se deriva del no. de control: l + no. de control + @chilpancingo.tecnm.mx
+  const correoInstitucional = `l${noControl.trim()}@chilpancingo.tecnm.mx`;
   
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -87,7 +88,7 @@ export const ModalRegistrarAlumno = ({ idClase, setModalActual, onActualizacion 
 
       } else {
         // FLUJO NORMAL: Alumno 100% nuevo
-        correoFinal = correo.trim() || `l${noControl.trim()}@chilpancingo.tecnm.mx`;
+        correoFinal = correoInstitucional;
         contrasenaFinal = noControl.trim();
 
         const { error: insertAlumnoError } = await supabase
@@ -229,8 +230,9 @@ export const ModalRegistrarAlumno = ({ idClase, setModalActual, onActualizacion 
               </div>
               <div>
                 <label className={`text-[15pt] ${theme.textContenedor} ${theme.font} block mb-1`}>Correo Institucional:</label>
-                <input type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="Ej. l20050012@chilpancingo.tecnm.mx" 
-                       className="w-full p-2 border border-gray-400 rounded bg-white text-center text-[16pt]" />
+                <p className="w-full p-2 border border-gray-300 rounded bg-gray-100 text-center text-[16pt] text-gray-600 break-all">
+                  {noControl.trim() ? correoInstitucional : 'Se genera con el No. de Control'}
+                </p>
               </div>
               <button type="submit" disabled={cargando}
                       className={`${theme.bgPrimario} ${theme.textPrimario} text-[16pt] font-bold py-3 mt-4 rounded ${theme.font} disabled:opacity-50`}>

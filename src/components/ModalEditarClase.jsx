@@ -160,6 +160,7 @@ export const ModalEditarClase = ({ claseAEditar, setModalActual, onClaseActualiz
               >
                 <option value="Enero-Junio">Enero-Junio</option>
                 <option value="Agosto-Diciembre">Agosto-Diciembre</option>
+                <option value="Verano">Verano</option>
               </select>
             </div>
             <div className="w-1/3">

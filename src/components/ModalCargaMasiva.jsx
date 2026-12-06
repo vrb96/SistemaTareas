@@ -194,7 +194,7 @@ export const ModalCargaMasiva = ({ setModalActual, idClase, onActualizacion }) =
             });
           }
         } catch (dbError) {
-          resumenCarga.rechazados.push(`Fila ${numeroFilaExcel}: Error de base de datos.`);
+          resumenCarga.rechazados.push(`Fila ${numeroFilaExcel}: Error de base de datos${dbError?.message ? ` (${dbError.message})` : ''}.`);
         }
       }
 
@@ -266,19 +266,34 @@ export const ModalDescargaCredenciales = ({ setModalActual, onActualizacion }) =
   
   const handleDescargar = () => {
     if (resumenCarga.nuevos.length === 0) return;
-    let csvContent = "Numero Control,Nombre,Apellidos,Correo Institucional,Contrasena Temporal\n";
-    resumenCarga.nuevos.forEach(row => {
-      csvContent += `${row.No_Control},${row.Nombre},${row.Apellidos},${row.Correo},${row.Contrasena}\n`;
-    });
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+    // Escapa cada campo para CSV (comas, comillas o saltos de línea)
+    const campo = (valor) => {
+      const texto = String(valor ?? '');
+      return /[",\r\n]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
+    };
+    const filas = [
+      ['Numero Control', 'Nombre', 'Apellidos', 'Correo Institucional', 'Contrasena Temporal'],
+      ...resumenCarga.nuevos.map(row => [row.No_Control, row.Nombre, row.Apellidos, row.Correo, row.Contrasena])
+    ];
+    const csvContent = filas.map(f => f.map(campo).join(',')).join('\r\n');
+
+    // BOM para que Excel respete los acentos (UTF-8)
+    const blob = new Blob(['﻿' + csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", "Credenciales_Alumnos_Nuevos.csv");
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Credenciales_Alumnos_Nuevos.csv';
+    link.style.display = 'none';
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
-    handleCerrar(); 
+
+    // Se espera a que el navegador inicie la descarga antes de liberar el enlace y cerrar el modal
+    setTimeout(() => {
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      handleCerrar();
+    }, 500);
   };
 
   const handleCerrar = () => {
@@ -322,9 +337,14 @@ export const ModalDescargaCredenciales = ({ setModalActual, onActualizacion }) =
           
           <button onClick={handleDescargar} disabled={resumenCarga.nuevos.length === 0} 
                   className={`w-1/2 ${theme.bgPrimario} text-white font-bold py-2 rounded text-[13pt] hover:bg-blue-800 transition disabled:opacity-50`}>
-            Descargar CSV
+            <span className="inline-flex items-center gap-2"><Download size={18} /> Descargar CSV</span>
           </button>
         </div>
+        {resumenCarga.nuevos.length === 0 && (
+          <p className="text-[11pt] text-gray-600 mt-3">
+            No se registraron alumnos nuevos, por lo que no hay credenciales que descargar.
+          </p>
+        )}
       </div>
     </div>
   );
