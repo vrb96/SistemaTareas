@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { theme } from '../theme';
 import { iniciarSesion } from '../services/authService';
+import logoTec from '../assets/logotec.png';
 
 export default function PantallaLogin({ onLoginExitoso, mensajeInactividad = '' }) {
   const [correo, setCorreo] = useState('');
@@ -40,7 +41,7 @@ export default function PantallaLogin({ onLoginExitoso, mensajeInactividad = '' 
           TECNOLÓGICO NACIONAL DE MÉXICO
         </h1>
         */}
-        <img src='src/assets/logotec.png'/>
+        <img src={logoTec} alt="Logo Tecnológico" className="w-120 h-80 object-contain" />
         <p className={`text-[16pt] text-[#465d91] mt-4 font-semibold ${theme.font}`}>
           Sistema Web de Gestión de Clases y Entregas
         </p>
