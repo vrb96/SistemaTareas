@@ -29,6 +29,7 @@ import PantallaEntregaAlumno from './views/PantallaEntregaAlumno';
 import PantallaEnviosEntrega from './views/PantallaEnviosEntrega';
 import PantallaCalificarEnvio from './views/PantallaCalificarEnvio';
 import PantallaEquipos from './views/PantallaEquipos';
+import logoTec from '../assets/logotec.png';
 
 // Servicios reales (Iteración 2)
 import {
@@ -296,7 +297,7 @@ export default function App() {
           className="font-bold text-[20pt] text-[#465d91] flex items-center gap-3 cursor-pointer"
         >
           
-         <img src="src/assets/logotec.png" width="100" height="100"/> 
+         <img src={logoTec} width="100" height="100"/> 
         </div>
 
         <div className="flex items-center gap-4 relative">
