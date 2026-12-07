@@ -2,6 +2,7 @@
 import mammoth from 'mammoth';
 import { diffWords } from 'diff';
 import { supabase } from '../supa/supabaseClient';
+import { ordenarEntregas } from './ordenEntregas';
 
 const BUCKET_ENVIOS = 'entregas';
 
@@ -130,15 +131,14 @@ function generarComparacionParrafos(parrafosAnt, parrafosAct) {
  * 4. Motor principal de comparación contra la entrega anterior más cercana con archivo (C.U.11 Pasos 5-7 y FA_02)
  */
 export async function compararEntregaConAnterior({ idAsignacion, idEntregaActual, noControl }) {
-  // Obtener todas las entregas de la asignación en orden cronológico
-  const { data: entregas, error: errEnt } = await supabase
+  // Obtener todas las entregas de la asignación en orden de numeración (Entrega 1, 2, 3...)
+  const { data: entregasBD, error: errEnt } = await supabase
     .from('entrega')
     .select('id_entrega, numero_entrega, fecha_limite, hora_limite')
-    .eq('id_asignacion', idAsignacion)
-    .order('fecha_limite', { ascending: true })
-    .order('hora_limite', { ascending: true });
+    .eq('id_asignacion', idAsignacion);
 
   if (errEnt) throw errEnt;
+  const entregas = ordenarEntregas(entregasBD || []);
   if (!entregas || entregas.length === 0) return null;
 
   const indiceActual = entregas.findIndex((e) => e.id_entrega === idEntregaActual);
