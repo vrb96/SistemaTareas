@@ -1,5 +1,6 @@
 // src/services/alumnoConsultaService.js
 import { supabase } from '../supa/supabaseClient';
+import { ordenarEntregas } from './ordenEntregas';
 
 // 1. Obtener clases con inscripción Activa del alumno (C.U.9 Paso 1)
 export async function obtenerClasesAlumno(noControl) {
@@ -83,14 +84,13 @@ export async function obtenerAsignacionesClase(idClase) {
 // 3. Obtener entregas, estado de envío, calificación y comentarios del alumno (C.U.9 Pasos 3-4)
 // 3. Obtener entregas, estado de envío, prórrogas, calificación y comentarios del alumno
 export async function obtenerEntregasAlumno(idAsignacion, noControl) {
-  const { data: entregas, error: errEnt } = await supabase
+  const { data: entregasBD, error: errEnt } = await supabase
     .from('entrega')
     .select('*')
-    .eq('id_asignacion', idAsignacion)
-    .order('fecha_limite', { ascending: true })
-    .order('hora_limite', { ascending: true });
+    .eq('id_asignacion', idAsignacion);
 
   if (errEnt) throw errEnt;
+  const entregas = ordenarEntregas(entregasBD || []);
   if (!entregas || entregas.length === 0) return [];
 
   const idsEntregas = entregas.map((e) => e.id_entrega);

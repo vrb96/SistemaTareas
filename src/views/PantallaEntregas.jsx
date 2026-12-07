@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Edit, Trash2, ChevronLeft } from 'lucide-react';
 import { theme } from '../theme';
 import { supabase } from '../supa/supabaseClient';
+import { ordenarEntregas } from '../services/ordenEntregas';
 
 export default function PantallaEntregas({
   setVistaActual,
@@ -24,12 +25,12 @@ export default function PantallaEntregas({
     const { data, error } = await supabase
       .from('entrega')
       .select('*')
-      .eq('id_asignacion', asignacionActual.id_asignacion)
-      .order('id_entrega', { ascending: true });
+      .eq('id_asignacion', asignacionActual.id_asignacion);
 
     if (!error && data) {
-      setEntregas(data);
-      if (setEntregasPadre) setEntregasPadre(data);
+      const ordenadas = ordenarEntregas(data);
+      setEntregas(ordenadas);
+      if (setEntregasPadre) setEntregasPadre(ordenadas);
     }
     setCargando(false);
   };
