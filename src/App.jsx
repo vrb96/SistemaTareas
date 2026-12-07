@@ -29,7 +29,7 @@ import PantallaEntregaAlumno from './views/PantallaEntregaAlumno';
 import PantallaEnviosEntrega from './views/PantallaEnviosEntrega';
 import PantallaCalificarEnvio from './views/PantallaCalificarEnvio';
 import PantallaEquipos from './views/PantallaEquipos';
-import logoTec from '/assets/logotec.png';
+import logoTec from './assets/logotec.png';
 
 // Servicios reales (Iteración 2)
 import {
